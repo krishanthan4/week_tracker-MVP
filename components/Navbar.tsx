@@ -1,14 +1,42 @@
 "use client";
-import React, { useState } from 'react';
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { GoogleAuthProvider } from "firebase/auth";
 import { toast } from 'sonner';
 import { Menu } from '@headlessui/react';
 import { FiLogOut } from 'react-icons/fi';
+import { FaMoon, FaTags } from 'react-icons/fa';
+import { useWeekGrid } from '@/hooks/useWeekGrid';
+import ActivityLabelManager from '@/components/ActivityLabelManager';
+
+// Per-route metadata
+const PAGE_META: Record<string, { title: string; subtitle: string }> = {
+  '/': {
+    title: 'Weekly Schedule',
+    subtitle: 'Track your daily activities and maintain your streak.',
+  },
+  '/analytics': {
+    title: 'Analytics',
+    subtitle: 'Review your activity patterns and progress over time.',
+  },
+};
+
+const NAV_LINKS = [
+  { href: '/', label: 'Schedule' },
+  { href: '/analytics', label: 'Analytics' },
+];
 
 const Navbar: React.FC = () => {
   const { user, logout, signInWithProvider } = useAuth();
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isSigningIn, setIsSigningIn] = React.useState(false);
+  const [isLabelModalOpen, setIsLabelModalOpen] = React.useState(false);
+  const pathname = usePathname();
+  const grid = useWeekGrid();
+
+  const meta = PAGE_META[pathname] ?? { title: 'Week Tracker', subtitle: '' };
+  const isHomePage = pathname === '/';
 
   const handleGoogleSignIn = async () => {
     try {
@@ -28,42 +56,122 @@ const Navbar: React.FC = () => {
   const userInitial = displayName[0]?.toUpperCase() || 'U';
 
   return (
-    <header className="bg-[#191919] border-b border-[#2f2f2f] sticky top-0 z-10 transition-colors duration-200">
+    <header className="bg-[#191919] border-b border-[#2f2f2f] sticky top-0 z-10">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-14">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold text-sm text-[#e6e6e6] tracking-wide">
-              Week Tracker
-            </span>
+        <div className="flex justify-between items-center h-12">
+
+          {/* ── Left: page title + week controls ── */}
+          <div className="flex items-center gap-4">
+            {/* Page title */}
+            <div className="flex flex-col justify-center">
+              <span className="text-sm font-semibold text-[#e6e6e6] leading-tight">
+                {meta.title}
+              </span>
+              {meta.subtitle && (
+                <span className="text-[10px] text-[#666] leading-tight hidden sm:block">
+                  {meta.subtitle}
+                </span>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="h-4 w-px bg-[#2f2f2f]" />
+
+            {/* Nav links */}
+            <nav className="flex items-center gap-1">
+              {NAV_LINKS.map(({ href, label }) => {
+                if (href === '/analytics' && !user) return null;
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${pathname === href
+                      ? 'bg-[#2f2f2f] text-[#e6e6e6]'
+                      : 'text-[#888] hover:text-[#e6e6e6] hover:bg-[#252525]'
+                      }`}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Week navigation — only on home/schedule page */}
+            {isHomePage && (
+              <>
+                <div className="h-4 w-px bg-[#2f2f2f]" />
+                <div className="flex items-center gap-2">
+                  {!grid.sleepingHoursCollapsed && (
+                    <button
+                      className="flex items-center gap-1 px-2 py-1 hover:bg-[#252525] rounded transition-colors text-[10px] text-[#999999] hover:text-[#e6e6e6]"
+                      onClick={() => grid.setSleepingHoursCollapsed(true)}
+                    >
+                      <FaMoon className="text-[9px]" />
+                      <span>Hide Sleeping</span>
+                    </button>
+                  )}
+
+                  <button
+                    className="flex items-center gap-1 px-2 py-1 hover:bg-[#252525] rounded transition-colors text-[10px] text-[#999999] hover:text-[#e6e6e6]"
+                    onClick={() => setIsLabelModalOpen(true)}
+                  >
+                    <FaTags className="text-[9px]" />
+                    <span>Labels</span>
+                  </button>
+
+                  <div className="flex bg-[#252525] rounded border border-[#3f3f3f] overflow-hidden">
+                    <button
+                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-r border-[#3f3f3f]"
+                      onClick={grid.goToPrevWeek}
+                    >
+                      &lt;
+                    </button>
+                    <button
+                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors"
+                      onClick={grid.goToToday}
+                    >
+                      Today
+                    </button>
+                    <button
+                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-l border-[#3f3f3f]"
+                      onClick={grid.goToNextWeek}
+                    >
+                      &gt;
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-          
+
+          {/* ── Right: auth ── */}
           <div className="flex items-center">
             {!user ? (
               <button
                 onClick={handleGoogleSignIn}
                 disabled={isSigningIn}
-                className="text-sm font-medium text-[#e6e6e6] hover:bg-[#2f2f2f] px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
+                className="text-xs font-medium text-[#e6e6e6] hover:bg-[#2f2f2f] px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
               >
-                {isSigningIn ? 'Signing in...' : 'Sign in'}
+                {isSigningIn ? 'Signing in…' : 'Sign in'}
               </button>
             ) : (
               <Menu as="div" className="relative">
-                <Menu.Button className="flex items-center focus:outline-none focus:ring-2 focus:ring-[#4f4f4f] rounded-full p-0.5 mt-1 border border-transparent hover:border-[#2f2f2f] transition-all">
+                <Menu.Button className="flex items-center focus:outline-none focus:ring-2 focus:ring-[#4f4f4f] rounded-full p-0.5 border border-transparent hover:border-[#2f2f2f] transition-all">
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt={displayName}
-                      width={28}
-                      height={28}
+                      width={26}
+                      height={26}
                       className="rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-[#2f2f2f] flex items-center justify-center text-[#e6e6e6] text-xs font-medium">
+                    <div className="w-[26px] h-[26px] rounded-full bg-[#2f2f2f] flex items-center justify-center text-[#e6e6e6] text-xs font-medium">
                       {userInitial}
                     </div>
                   )}
                 </Menu.Button>
-                
+
                 <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-[#252525] border border-[#2f2f2f] shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-20">
                   <div className="px-4 py-3 border-b border-[#2f2f2f]">
                     <p className="text-sm leading-5 font-medium text-[#e6e6e6] truncate">
@@ -80,9 +188,8 @@ const Navbar: React.FC = () => {
                       {({ active }) => (
                         <button
                           onClick={logout}
-                          className={`${
-                            active ? 'bg-[#2f2f2f] text-[#e6e6e6]' : 'text-[#cccccc]'
-                          } group flex w-full items-center rounded-md px-2 py-2 text-sm transition-colors`}
+                          className={`${active ? 'bg-[#2f2f2f] text-[#e6e6e6]' : 'text-[#cccccc]'
+                            } group flex w-full items-center rounded-md px-2 py-2 text-sm transition-colors`}
                         >
                           <FiLogOut className="mr-2 h-4 w-4" aria-hidden="true" />
                           Log out
@@ -94,8 +201,10 @@ const Navbar: React.FC = () => {
               </Menu>
             )}
           </div>
+
         </div>
       </div>
+      <ActivityLabelManager isOpen={isLabelModalOpen} onClose={() => setIsLabelModalOpen(false)} />
     </header>
   );
 };

@@ -1,29 +1,49 @@
-import useActivityStore from "@/store/useActivityStore";
-import { FaMoon } from "react-icons/fa";
+import React from 'react';
+import { FaMoon } from 'react-icons/fa';
+import useActivityStore, { Activity } from '@/store/useActivityStore';
 
-const TimeCell: React.FC<{
+interface TimeCellProps {
   day: string;
   hour: number;
-  activity: any;
+  activity: Activity | undefined;
   isSelected: boolean;
   isSleepingHour: boolean;
   onMouseDown: (event: React.MouseEvent) => void;
   onMouseEnter: () => void;
   onMouseUp: () => void;
-}> = ({ day, hour, activity, isSelected, isSleepingHour, onMouseDown, onMouseEnter, onMouseUp }) => {
-  const activityLabels = useActivityStore((state) => state.activityLabels);
-  const label = activity ? activityLabels.find((l) => l.id === activity.labelId) : null;
-  
+}
+
+const TimeCell: React.FC<TimeCellProps> = ({
+  activity,
+  isSelected,
+  isSleepingHour,
+  onMouseDown,
+  onMouseEnter,
+  onMouseUp,
+}) => {
+  const activityLabels = useActivityStore((s) => s.activityLabels);
+  const label = activity
+    ? activityLabels.find((l) => l.id === activity.labelId)
+    : null;
+
   return (
     <div
-      className={`
-        border-t border-[#2f2f2f] border-r h-8 cursor-pointer transition-colors
-        ${label ? '' : 'hover:bg-[#2c2c2c]'}
-        ${isSelected ? 'ring-1 ring-[#e6e6e6]' : ''}
-        ${isSleepingHour ? 'bg-[#1e1e1e]' : ''}
-      `}
+      className={[
+        'border-t border-[#2f2f2f] border-r h-8 cursor-pointer transition-colors',
+        !label ? 'hover:bg-[#2c2c2c]' : '',
+        isSelected ? 'ring-1 ring-[#e6e6e6]' : '',
+        isSleepingHour ? 'bg-[#1e1e1e]' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={{
-        backgroundColor: label ? label.color : isSelected ? 'rgba(230, 230, 230, 0.1)' : isSleepingHour ? '#1e1e1e' : 'transparent',
+        backgroundColor: label
+          ? label.color
+          : isSelected
+            ? 'rgba(230, 230, 230, 0.1)'
+            : isSleepingHour
+              ? '#1e1e1e'
+              : 'transparent',
         opacity: label ? (isSelected ? 0.9 : 0.8) : 1,
       }}
       onMouseDown={onMouseDown}
