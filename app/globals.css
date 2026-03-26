@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Base Notion-like dark styles */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --notion-bg: #191919;
+  --notion-surface: #252525;
+  --notion-border: #2f2f2f;
+  --notion-text: #e6e6e6;
+  --notion-muted: #999999;
+  --notion-hover: #2c2c2c;
+}
+
+html, body {
+  background-color: var(--notion-bg);
+  color: var(--notion-text);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f3f;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6e6e6;
+}
