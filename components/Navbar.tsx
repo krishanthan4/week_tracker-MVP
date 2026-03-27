@@ -62,7 +62,7 @@ const Navbar: React.FC = () => {
   const userInitial = displayName[0]?.toUpperCase() || 'U';
 
   return (
-    <header className="bg-[#191919] border-b border-[#2f2f2f] sticky top-0 z-10">
+    <header className="bg-[#191919] border-b border-[#2f2f2f] sticky top-0 z-50">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-12">
 
@@ -70,7 +70,7 @@ const Navbar: React.FC = () => {
           <div className="flex items-center gap-4">
             {/* Page title */}
             <div className="flex flex-col justify-center">
-              <span className="text-sm font-semibold text-[#e6e6e6] leading-tight">
+              <span className="sm:text-sm text-[11px] font-semibold text-[#e6e6e6] leading-tight">
                 {meta.title}
               </span>
               {meta.subtitle && (
@@ -183,13 +183,13 @@ const Navbar: React.FC = () => {
                   )}
                 </Menu.Button>
 
-                <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-[#252525] border border-[#2f2f2f] shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-20">
+                <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-[#252525] border border-[#2f2f2f] shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-[100]">
                   <div className="px-4 py-3 border-b border-[#2f2f2f]">
-                    <p className="text-sm leading-5 font-medium text-[#e6e6e6] truncate">
+                    <p className="sm:text-sm text-[11px] leading-5 font-medium text-[#e6e6e6] truncate">
                       {displayName}
                     </p>
                     {user.email && (
-                      <p className="text-xs leading-5 text-[#999999] truncate">
+                      <p className="sm:text-xs text-[10px] leading-5 text-[#999999] truncate">
                         {user.email}
                       </p>
                     )}
