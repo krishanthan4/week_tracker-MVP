@@ -13,7 +13,7 @@ const WeeklyTimeGrid: React.FC = () => {
     <div className="relative overflow-hidden w-full">
       {/* ── Grid ── */}
       <div className="overflow-x-auto">
-        <RenderWeekHeader weekStart={grid.selectedWeek} />
+        <RenderWeekHeader weekStart={grid.weekStart} />
         <RenderTimeGrid
           gridRef={grid.gridRef}
           weekStart={grid.weekStart}

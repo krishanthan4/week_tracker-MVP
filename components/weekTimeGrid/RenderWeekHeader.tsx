@@ -8,22 +8,22 @@ interface RenderWeekHeaderProps {
 
 const RenderWeekHeader: React.FC<RenderWeekHeaderProps> = ({ weekStart }) => {
   return (
-    <div className="grid grid-cols-8 gap-0 border-l border-[#2f2f2f] mb-1">
-      <div className="border-b border-[#2f2f2f]" />
+    <div className="grid grid-cols-8 gap-0">
+      <div />
       {DAYS.map((day, index) => {
         const date = addDays(weekStart, index);
         const isToday = isSameDay(date, new Date());
         return (
           <div
             key={day}
-            className={`flex items-center justify-center gap-2 text-center py-1 border-b border-[#2f2f2f] ${isToday ? 'bg-[#252525]' : ''
+            className={`flex items-center justify-center gap-2 text-center py-1  ${isToday ? 'bg-[#252525]' : ''
               }`}
           >
             <div
               className={`text-xs ${isToday ? 'text-[#e6e6e6] font-medium' : 'text-[#999999]'
                 }`}
             >
-              {day.substring(0, 3)}
+              {format(date, 'eee')}
             </div>
             <div
               className={`text-[13px] font-medium ${isToday

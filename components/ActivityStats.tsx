@@ -101,12 +101,12 @@ const ActivityStats: React.FC = () => {
 
   return (
     <motion.div
-      className="bg-[#191919] border border-[#2f2f2f] rounded-lg shadow-sm p-6 w-full"
+      className="bg-[#191919] border border-[#2f2f2f] rounded-lg shadow-sm p-5 w-full"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 }}
     >
-      <div className="mb-6">
+      <div className="mb-1">
         <h2 className="text-xl font-semibold text-[#e6e6e6]">Activity Statistics</h2>
 
         <div className="mt-3 inline-flex p-1 bg-[#252525] border border-[#3f3f3f] rounded-md">

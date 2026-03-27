@@ -5,6 +5,7 @@ import { Activity } from '@/store/useActivityStore';
 import { DAYS } from '@/util/config';
 import CollapsedSleepingHoursBlock from './CollapsedSleepingHoursBlock';
 import TimeCell from './TimeCell';
+import CurrentTimeIndicator from './CurrentTimeIndicator';
 
 interface RenderTimeGridProps {
     gridRef: React.RefObject<HTMLDivElement | null>;
@@ -40,15 +41,19 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
 }) => {
     return (
         <div
-            className="grid grid-cols-8 gap-0 select-none border-t border-l border-[#2f2f2f]"
+            className="grid grid-cols-8 gap-0 select-none border-t border-l border-[#2f2f2f] relative"
             ref={gridRef}
         >
+            <CurrentTimeIndicator
+                visibleHours={visibleHours}
+                weekStart={weekStart}
+            />
             {/* ── Hours column ── */}
-            <div className="flex flex-col justify-evenly">
+            <div className="flex flex-col justify-between border-x border-[#2f2f2f]">
                 {visibleHours.map((hour) => (
                     <div
                         key={hour}
-                        className="text-right pr-3 flex items-start justify-end pointer-events-none"
+                        className="text-right pr-3 py-[7.65px] border-b border-[#2f2f2f] flex items-center justify-end pointer-events-none"
                     >
                         <span className="text-xs text-[#ababab] font-medium">
                             {hour === 0

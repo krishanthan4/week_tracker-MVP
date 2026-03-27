@@ -21,11 +21,16 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
     title: 'Analytics',
     subtitle: 'Review your activity patterns and progress over time.',
   },
+  '/settings': {
+    title: 'Settings',
+    subtitle: 'Configure your preferences and account settings.',
+  },
 };
 
 const NAV_LINKS = [
   { href: '/', label: 'Schedule' },
   { href: '/analytics', label: 'Analytics' },
+  { href: '/settings', label: 'Settings' },
 ];
 
 const Navbar: React.FC = () => {
@@ -80,7 +85,7 @@ const Navbar: React.FC = () => {
             {/* Nav links */}
             <nav className="flex items-center gap-1">
               {NAV_LINKS.map(({ href, label }) => {
-                if (href === '/analytics' && !user) return null;
+                if ((href === '/analytics' || href === '/settings') && !user) return null;
                 return (
                   <Link
                     key={href}
