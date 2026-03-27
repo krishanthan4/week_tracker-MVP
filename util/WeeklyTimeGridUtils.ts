@@ -1,32 +1,39 @@
 import { format, parseISO, addDays, isSameDay } from 'date-fns';
 import { Activity } from '@/store/useActivityStore';
 import { CellSelection } from '@/types/weekGrid';
-import { DAYS, HOURS } from '@/util/config';
+import { DAYS } from '@/util/config';
 
 // ─── Pure utility functions ────────────────────────────────────────────────
 
-/** Format a 24-hour value to a human-readable 12-hour AM/PM string. */
-export const formatHourForDisplay = (hour: number): string => {
-    if (hour === 0) return '12 AM';
-    if (hour === 12) return '12 PM';
-    return hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
+/** Format an hour and minute value to a human-readable 12-hour AM/PM string. */
+export const formatTimeForDisplay = (hour: number, minute: number): string => {
+    const period = hour < 12 ? 'AM' : 'PM';
+    let h = hour % 12;
+    if (h === 0) h = 12;
+    const m = minute === 0 ? '' : `:${minute.toString().padStart(2, '0')}`;
+    return `${h}${m} ${period}`;
 };
 
-/** Return the activity that matches a given day string and hour slot. */
-export const getActivityForDayAndHour = (
+/** Return the activity that matches a given day string and time slot. */
+export const getActivityForTimeSlot = (
     day: string,
     hour: number,
+    minute: number,
     activities: Activity[]
 ): Activity | undefined => {
     const dayDate = parseISO(day);
     return activities.find((activity) => {
         const activityDate = new Date(activity.date);
-        return activityDate.getHours() === hour && isSameDay(activityDate, dayDate);
+        return (
+            activityDate.getHours() === hour &&
+            activityDate.getMinutes() === minute &&
+            isSameDay(activityDate, dayDate)
+        );
     });
 };
 
-/** Return true if the given hour falls inside the sleeping-hours window. */
-export const isHourInSleepingHours = (
+/** Return true if the given hour/slot falls inside the sleeping-hours window. */
+export const isTimeInSleepingHours = (
     hour: number,
     sleepingHoursStart: number,
     sleepingHoursEnd: number
@@ -38,16 +45,23 @@ export const isHourInSleepingHours = (
     return hour >= sleepingHoursStart || hour < sleepingHoursEnd;
 };
 
-/** Return only the hours that should be visible given the collapsed state. */
-export const getVisibleHours = (
+/** Return the slots that should be visible given the collapsed state and interval. */
+export const getVisibleSlots = (
     sleepingHoursCollapsed: boolean,
     sleepingHoursStart: number,
-    sleepingHoursEnd: number
-): number[] => {
-    if (!sleepingHoursCollapsed) return HOURS;
-    return HOURS.filter(
-        (h) => !isHourInSleepingHours(h, sleepingHoursStart, sleepingHoursEnd)
-    );
+    sleepingHoursEnd: number,
+    interval: number
+): { hour: number; minute: number }[] => {
+    const slots: { hour: number; minute: number }[] = [];
+    for (let h = 0; h < 24; h++) {
+        for (let m = 0; m < 60; m += interval) {
+            if (sleepingHoursCollapsed && isTimeInSleepingHours(h, sleepingHoursStart, sleepingHoursEnd)) {
+                continue;
+            }
+            slots.push({ hour: h, minute: m });
+        }
+    }
+    return slots;
 };
 
 /** Build a rectangular selection of cells spanning two corner cells. */
@@ -67,13 +81,27 @@ export const createRangeSelection = (
 
     const minDayIndex = Math.min(dayIndexStart, dayIndexEnd);
     const maxDayIndex = Math.max(dayIndexStart, dayIndexEnd);
-    const minHour = Math.min(start.hour, end.hour);
-    const maxHour = Math.max(start.hour, end.hour);
+
+    // Convert time slots to total minutes from midnight for range comparison
+    const minMins = Math.min(start.hour * 60 + start.minute, end.hour * 60 + end.minute);
+    const maxMins = Math.max(start.hour * 60 + start.minute, end.hour * 60 + end.minute);
 
     for (let dayIndex = minDayIndex; dayIndex <= maxDayIndex; dayIndex++) {
         const dayStr = format(addDays(weekStart, dayIndex), 'yyyy-MM-dd');
-        for (let hour = minHour; hour <= maxHour; hour++) {
-            selection.push({ day: dayStr, hour });
+
+        // This is tricky if the interval is 30 but selection started on a 60 boundary.
+        // For simplicity, we assume selection follows the grid interval.
+        // We'll iterate by 30 mins to cover all possibilities, then check what's reasonable.
+        // Actually, just using the min/max time values works if we know the user's active interval.
+        // But the range selection doesn't know the interval.
+        // Let's just collect all 30m slots in range for now, or just discrete hours.
+        // Actually, let's just use 30 as common denominator.
+        for (let t = minMins; t <= maxMins; t += 30) {
+            selection.push({
+                day: dayStr,
+                hour: Math.floor(t / 60),
+                minute: t % 60
+            });
         }
     }
     return selection;

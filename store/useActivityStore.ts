@@ -33,7 +33,7 @@ interface ActivityState {
 
   // Actions
   fetchActivities: () => Promise<void>;
-  addActivity: (date: Date, hour: number, labelId: string, note?: string) => Promise<void>;
+  addActivity: (date: Date, hour: number, minute: number, labelId: string, note?: string) => Promise<void>;
   removeActivity: (id: string) => Promise<void>;
   updateActivity: (id: string, data: Partial<Omit<Activity, 'id'>>) => Promise<void>;
   addActivityLabel: (name: string, color: string) => Promise<void>;
@@ -103,12 +103,12 @@ const useActivityStore = create<ActivityState>((set, get) => ({
     }
   },
 
-  addActivity: async (date, hour, labelId, note) => {
+  addActivity: async (date, hour, minute, labelId, note) => {
     const userId = getCurrentUserId();
 
-    // Create a new date object with the hour set
+    // Create a new date object with the hour and minute set
     const activityDate = new Date(date);
-    activityDate.setHours(hour, 0, 0, 0);
+    activityDate.setHours(hour, minute, 0, 0);
 
     if (userId) {
       try {

@@ -1,4 +1,4 @@
-import { formatHourForDisplay } from "@/util/WeeklyTimeGridUtils";
+import { formatTimeForDisplay } from "@/util/WeeklyTimeGridUtils";
 import React from "react";
 import { FaChevronDown } from "react-icons/fa";
 
@@ -14,7 +14,7 @@ const CollapsedSleepingHoursBlock: React.FC<{
   >
     <div className="flex flex-col items-center text-[#999999] hover:text-[#e6e6e6] transition-colors">
       <div className="text-[10px] font-medium tracking-wide">Sleeping Hours</div>
-      <div className="text-[10px] font-medium tracking-wide">({formatHourForDisplay(startHour)} - {formatHourForDisplay(endHour)})</div>
+      <div className="text-[10px] font-medium tracking-wide">({formatTimeForDisplay(startHour, 0)} - {formatTimeForDisplay(endHour, 0)})</div>
       <FaChevronDown className="mt-0.5 text-[10px]" />
     </div>
   </div>

@@ -49,11 +49,15 @@ const ActivitySelector: React.FC<ActivitySelectorProps> = ({
                 {activityLabels.map((label) => (
                     <button
                         key={label.id}
-                        className="px-2 py-1 rounded text-white text-[10px] font-medium hover:opacity-90 transition-opacity"
-                        style={{ backgroundColor: label.color }}
+                        className="group relative px-2.5 py-1 rounded text-white text-[10px] font-bold overflow-hidden"
                         onClick={() => onLabelSelect(label.id)}
                     >
-                        {label.name}
+                        {/* Dynamic background with independent opacity */}
+                        <div
+                            className="absolute inset-0 z-0 opacity-70 group-hover:opacity-40 transition-opacity"
+                            style={{ backgroundColor: label.color }}
+                        />
+                        <span className="relative z-10">{label.name}</span>
                     </button>
                 ))}
             </div>

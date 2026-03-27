@@ -4,20 +4,31 @@ import useSettingsStore from '@/store/useSettingsStore';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
-    const { sleepingHoursStart, sleepingHoursEnd, setSleepingHours, syncWithFirestore } = useSettingsStore();
+    const {
+        sleepingHoursStart,
+        sleepingHoursEnd,
+        gridInterval,
+        setSleepingHours,
+        setGridInterval,
+    } = useSettingsStore();
 
     const [startHour, setStartHour] = useState(sleepingHoursStart);
     const [endHour, setEndHour] = useState(sleepingHoursEnd);
+    const [interval, setIntervalVal] = useState(gridInterval);
 
     // Sync state if store updates (e.g., from network/hydration)
     useEffect(() => {
         setStartHour(sleepingHoursStart);
-        setEndHour(sleepingHoursEnd);
-    }, [sleepingHoursStart, sleepingHoursEnd]);
+        setHourEnd(sleepingHoursEnd);
+        setIntervalVal(gridInterval);
+    }, [sleepingHoursStart, sleepingHoursEnd, gridInterval]);
+
+    const setHourEnd = (val: number) => setEndHour(val); // helper for naming collision if needed
 
     const handleSave = async () => {
         try {
             setSleepingHours(startHour, endHour);
+            setGridInterval(interval);
             toast.success('Settings saved successfully');
         } catch (error) {
             toast.error('Failed to save settings');
@@ -76,6 +87,30 @@ export default function SettingsPage() {
                         <p className="text-[10px] text-[#666]">
                             Use 24-hour format (0-23). For example, 22 for 10 PM.
                         </p>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h3 className="text-sm font-semibold text-[#c0c0c0] uppercase tracking-wider">Grid Layout</h3>
+
+                        <div>
+                            <label className="block text-xs font-medium text-[#888] mb-2">
+                                Time Slot Interval
+                            </label>
+                            <div className="flex gap-2">
+                                {[30, 60].map((val) => (
+                                    <button
+                                        key={val}
+                                        onClick={() => setIntervalVal(val)}
+                                        className={`flex-1 py-2 px-3 text-xs font-medium rounded-md transition-colors border ${interval === val
+                                                ? 'bg-[#2f2f2f] text-[#e6e6e6] border-[#4f4f4f]'
+                                                : 'text-[#888] border-[#3f3f3f] hover:bg-[#252525]'
+                                            }`}
+                                    >
+                                        {val === 30 ? '30 Minutes' : '1 Hour'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
 
                     <button

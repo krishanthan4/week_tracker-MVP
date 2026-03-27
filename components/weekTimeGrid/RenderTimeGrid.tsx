@@ -1,68 +1,65 @@
 import React from 'react';
 import { format, addDays } from 'date-fns';
-
 import { Activity } from '@/store/useActivityStore';
-import { DAYS } from '@/util/config';
 import CollapsedSleepingHoursBlock from './CollapsedSleepingHoursBlock';
 import TimeCell from './TimeCell';
 import CurrentTimeIndicator from './CurrentTimeIndicator';
+import { formatTimeForDisplay } from '@/util/WeeklyTimeGridUtils';
 
 interface RenderTimeGridProps {
     gridRef: React.RefObject<HTMLDivElement | null>;
     weekStart: Date;
-    visibleHours: number[];
+    visibleSlots: { hour: number; minute: number }[];
     activities: Activity[];
     sleepingHoursCollapsed: boolean;
     sleepingHoursStart: number;
     sleepingHoursEnd: number;
-    isCellSelected: (day: string, hour: number) => boolean;
+    isCellSelected: (day: string, hour: number, minute: number) => boolean;
     isHourInSleepingHours: (hour: number) => boolean;
-    getActivityForDayAndHour: (day: string, hour: number) => Activity | undefined;
-    onCellMouseDown: (event: React.MouseEvent, day: string, hour: number) => void;
-    onCellMouseEnter: (day: string, hour: number) => void;
+    getActivityForTimeSlot: (day: string, hour: number, minute: number) => Activity | undefined;
+    onCellMouseDown: (event: React.MouseEvent, day: string, hour: number, minute: number) => void;
+    onCellMouseEnter: (day: string, hour: number, minute: number) => void;
     onCellMouseUp: () => void;
     onExpandSleepingHours: () => void;
+    visibleDayIndices: number[];
 }
 
 const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
     gridRef,
     weekStart,
-    visibleHours,
+    visibleSlots,
     sleepingHoursCollapsed,
     sleepingHoursStart,
     sleepingHoursEnd,
     isCellSelected,
     isHourInSleepingHours,
-    getActivityForDayAndHour,
+    getActivityForTimeSlot,
     onCellMouseDown,
     onCellMouseEnter,
     onCellMouseUp,
     onExpandSleepingHours,
+    visibleDayIndices,
 }) => {
     return (
         <div
-            className="grid grid-cols-8 gap-0 select-none border-t border-l border-[#2f2f2f] relative"
+            className="grid select-none border-t border-l border-[#2f2f2f] relative"
+            style={{ gridTemplateColumns: `auto repeat(${visibleDayIndices.length}, 1fr)` }}
             ref={gridRef}
         >
             <CurrentTimeIndicator
-                visibleHours={visibleHours}
+                visibleSlots={visibleSlots}
                 weekStart={weekStart}
+                visibleDayIndices={visibleDayIndices}
             />
             {/* ── Hours column ── */}
-            <div className="flex flex-col justify-between border-x border-[#2f2f2f]">
-                {visibleHours.map((hour) => (
+            <div className="flex flex-col justify-between border-l border-[#2f2f2f]">
+                {visibleSlots.map((slot) => (
                     <div
-                        key={hour}
-                        className="text-right pr-3 py-[7.65px] border-b border-[#2f2f2f] flex items-center justify-end pointer-events-none"
+                        key={`${slot.hour}-${slot.minute}`}
+                        className="text-right pr-3 py-[7.65px] border w-[75px] border-[#2f2f2f] h-8 flex items-center justify-end pointer-events-none"
                     >
                         <span className="text-xs text-[#ababab] font-medium">
-                            {hour === 0
-                                ? '12 AM'
-                                : hour < 12
-                                    ? `${hour} AM`
-                                    : hour === 12
-                                        ? '12 PM'
-                                        : `${hour - 12} PM`}
+                            {formatTimeForDisplay(slot.hour, slot.minute)}
                         </span>
                     </div>
                 ))}
@@ -70,7 +67,7 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
                 {sleepingHoursCollapsed && (
                     <div
                         onClick={onExpandSleepingHours}
-                        className="text-right pr-2 cursor-pointer"
+                        className="text-right cursor-pointer"
                     >
                         <CollapsedSleepingHoursBlock
                             onClick={onExpandSleepingHours}
@@ -82,22 +79,23 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
             </div>
 
             {/* ── Day columns ── */}
-            {DAYS.map((_, dayIndex) => {
+            {visibleDayIndices.map((dayIndex) => {
                 const date = addDays(weekStart, dayIndex);
                 const dayStr = format(date, 'yyyy-MM-dd');
 
                 return (
                     <div key={dayStr} className="space-y-0 border-r border-[#2f2f2f]">
-                        {visibleHours.map((hour) => (
+                        {visibleSlots.map((slot) => (
                             <TimeCell
-                                key={`${dayStr}-${hour}`}
+                                key={`${dayStr}-${slot.hour}-${slot.minute}`}
                                 day={dayStr}
-                                hour={hour}
-                                activity={getActivityForDayAndHour(dayStr, hour)}
-                                isSelected={isCellSelected(dayStr, hour)}
-                                isSleepingHour={isHourInSleepingHours(hour)}
-                                onMouseDown={(event) => onCellMouseDown(event, dayStr, hour)}
-                                onMouseEnter={() => onCellMouseEnter(dayStr, hour)}
+                                hour={slot.hour}
+                                minute={slot.minute}
+                                activity={getActivityForTimeSlot(dayStr, slot.hour, slot.minute)}
+                                isSelected={isCellSelected(dayStr, slot.hour, slot.minute)}
+                                isSleepingHour={isHourInSleepingHours(slot.hour)}
+                                onMouseDown={(event) => onCellMouseDown(event, dayStr, slot.hour, slot.minute)}
+                                onMouseEnter={() => onCellMouseEnter(dayStr, slot.hour, slot.minute)}
                                 onMouseUp={onCellMouseUp}
                             />
                         ))}

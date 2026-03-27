@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { GoogleAuthProvider } from "firebase/auth";
 import { toast } from 'sonner';
 import { Menu } from '@headlessui/react';
-import { FiLogOut } from 'react-icons/fi';
+import { FiLogOut, FiCalendar, FiBarChart2, FiSettings } from 'react-icons/fi';
 import { FaMoon, FaTags } from 'react-icons/fa';
 import { useWeekGrid } from '@/hooks/useWeekGrid';
 import ActivityLabelManager from '@/components/ActivityLabelManager';
@@ -28,15 +28,16 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
 };
 
 const NAV_LINKS = [
-  { href: '/', label: 'Schedule' },
-  { href: '/analytics', label: 'Analytics' },
-  { href: '/settings', label: 'Settings' },
+  { href: '/', label: 'Schedule', icon: FiCalendar },
+  { href: '/analytics', label: 'Analytics', icon: FiBarChart2 },
+  { href: '/settings', label: 'Settings', icon: FiSettings },
 ];
 
 const Navbar: React.FC = () => {
   const { user, logout, signInWithProvider } = useAuth();
   const [isSigningIn, setIsSigningIn] = React.useState(false);
   const [isLabelModalOpen, setIsLabelModalOpen] = React.useState(false);
+  const [imgError, setImgError] = React.useState(false);
   const pathname = usePathname();
   const grid = useWeekGrid();
 
@@ -73,29 +74,31 @@ const Navbar: React.FC = () => {
                 {meta.title}
               </span>
               {meta.subtitle && (
-                <span className="text-[10px] text-[#666] leading-tight hidden sm:block">
+                <span className="text-[10px] text-[#666] leading-tight hidden md:block">
                   {meta.subtitle}
                 </span>
               )}
             </div>
 
             {/* Divider */}
-            <div className="h-4 w-px bg-[#2f2f2f]" />
+            <div className="h-4 w-px bg-[#2f2f2f] hidden sm:block" />
 
             {/* Nav links */}
             <nav className="flex items-center gap-1">
-              {NAV_LINKS.map(({ href, label }) => {
+              {NAV_LINKS.map(({ href, label, icon: Icon }) => {
                 if ((href === '/analytics' || href === '/settings') && !user) return null;
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${pathname === href
+                    title={label}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors flex items-center gap-1.5 ${pathname === href
                       ? 'bg-[#2f2f2f] text-[#e6e6e6]'
                       : 'text-[#888] hover:text-[#e6e6e6] hover:bg-[#252525]'
                       }`}
                   >
-                    {label}
+                    <Icon className="text-sm sm:text-xs" />
+                    <span className="hidden md:inline">{label}</span>
                   </Link>
                 );
               })}
@@ -104,41 +107,43 @@ const Navbar: React.FC = () => {
             {/* Week navigation — only on home/schedule page */}
             {isHomePage && (
               <>
-                <div className="h-4 w-px bg-[#2f2f2f]" />
-                <div className="flex items-center gap-2">
+                <div className="h-4 w-px bg-[#2f2f2f] hidden sm:block" />
+                <div className="flex items-center gap-1 sm:gap-2">
                   {!grid.sleepingHoursCollapsed && (
                     <button
                       className="flex items-center gap-1 px-2 py-1 hover:bg-[#252525] rounded transition-colors text-[10px] text-[#999999] hover:text-[#e6e6e6]"
                       onClick={() => grid.setSleepingHoursCollapsed(true)}
+                      title="Hide Sleeping"
                     >
                       <FaMoon className="text-[9px]" />
-                      <span>Hide Sleeping</span>
+                      <span className="hidden sm:inline">Hide</span>
                     </button>
                   )}
 
                   <button
                     className="flex items-center gap-1 px-2 py-1 hover:bg-[#252525] rounded transition-colors text-[10px] text-[#999999] hover:text-[#e6e6e6]"
                     onClick={() => setIsLabelModalOpen(true)}
+                    title="Labels"
                   >
                     <FaTags className="text-[9px]" />
-                    <span>Labels</span>
+                    <span className="hidden sm:inline">Labels</span>
                   </button>
 
                   <div className="flex bg-[#252525] rounded border border-[#3f3f3f] overflow-hidden">
                     <button
-                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-r border-[#3f3f3f]"
+                      className="px-2 sm:px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-r border-[#3f3f3f]"
                       onClick={grid.goToPrevWeek}
                     >
                       &lt;
                     </button>
                     <button
-                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors"
+                      className="px-2 sm:px-2.5 py-1 text-[#e6e6e6] text-[10px] sm:text-xs font-medium hover:bg-[#333] transition-colors"
                       onClick={grid.goToToday}
                     >
                       Today
                     </button>
                     <button
-                      className="px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-l border-[#3f3f3f]"
+                      className="px-2 sm:px-2.5 py-1 text-[#e6e6e6] text-xs font-medium hover:bg-[#333] transition-colors border-l border-[#3f3f3f]"
                       onClick={grid.goToNextWeek}
                     >
                       &gt;
@@ -162,16 +167,17 @@ const Navbar: React.FC = () => {
             ) : (
               <Menu as="div" className="relative">
                 <Menu.Button className="flex items-center focus:outline-none focus:ring-2 focus:ring-[#4f4f4f] rounded-full p-0.5 border border-transparent hover:border-[#2f2f2f] transition-all">
-                  {user.photoURL ? (
+                  {user.photoURL && !imgError ? (
                     <img
                       src={user.photoURL}
                       alt={displayName}
                       width={26}
                       height={26}
                       className="rounded-full object-cover"
+                      onError={() => setImgError(true)}
                     />
                   ) : (
-                    <div className="w-[26px] h-[26px] rounded-full bg-[#2f2f2f] flex items-center justify-center text-[#e6e6e6] text-xs font-medium">
+                    <div className="w-[26px] h-[26px] rounded-full bg-[#2f2f2f] flex items-center justify-center text-[#e6e6e6] text-xs font-medium border border-[#3f3f3f]">
                       {userInitial}
                     </div>
                   )}

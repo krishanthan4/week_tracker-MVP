@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { 
-  User, 
+import {
+  User,
   signOut,
   onAuthStateChanged,
   signInWithPopup,
@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await signOut(auth);
-      router.push('/signin');
+      router.push('/');
     } catch (error) {
       console.error("Error signing out:", error);
       throw error;

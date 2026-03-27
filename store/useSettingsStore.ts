@@ -9,10 +9,12 @@ interface SettingsState {
   avatar?: string;
   sleepingHoursStart: number; // Hour in 24-hour format (0-23)
   sleepingHoursEnd: number; // Hour in 24-hour format (0-23)
+  gridInterval: number; // Interval in minutes (30 or 60)
 
   // Actions
   setUserInfo: (name: string, avatar?: string) => void;
   setSleepingHours: (startHour: number, endHour: number) => void;
+  setGridInterval: (interval: number) => void;
   syncWithFirestore: () => Promise<void>;
 }
 
@@ -24,10 +26,19 @@ const getCurrentUserId = () => {
 
 // Helper function to extract serializable state
 const extractState = (data: Partial<SettingsState>) => {
-  const serializableData: Record<string, unknown> = { ...(data as Record<string, unknown>) };
-  delete serializableData.setUserInfo;
-  delete serializableData.setSleepingHours;
-  delete serializableData.syncWithFirestore;
+  const serializableData: Record<string, unknown> = {};
+
+  // Only include defined values and skip functions
+  (Object.keys(data) as Array<keyof SettingsState>).forEach((key) => {
+    const value = data[key];
+    if (
+      value !== undefined &&
+      typeof value !== 'function'
+    ) {
+      serializableData[key as string] = value;
+    }
+  });
+
   return serializableData;
 };
 
@@ -57,6 +68,7 @@ const useSettingsStore = create<SettingsState>()(
       userName: 'Week Tracker User',
       sleepingHoursStart: 22, // Default: 10 PM
       sleepingHoursEnd: 6,    // Default: 6 AM
+      gridInterval: 60,       // Default: 1 hour
 
       setUserInfo: (name, avatar) => {
         set({ userName: name, avatar });
@@ -75,6 +87,11 @@ const useSettingsStore = create<SettingsState>()(
         });
       },
 
+      setGridInterval: (interval) => {
+        set({ gridInterval: interval });
+        updateFirestore({ ...get(), gridInterval: interval });
+      },
+
       syncWithFirestore: async () => {
         const userId = getCurrentUserId();
         if (!userId) return;
@@ -91,6 +108,7 @@ const useSettingsStore = create<SettingsState>()(
               avatar: firestoreData.avatar,
               sleepingHoursStart: firestoreData.sleepingHoursStart || 22,
               sleepingHoursEnd: firestoreData.sleepingHoursEnd || 6,
+              gridInterval: firestoreData.gridInterval || 60,
             });
           } else {
             // Create initial user settings in Firestore
