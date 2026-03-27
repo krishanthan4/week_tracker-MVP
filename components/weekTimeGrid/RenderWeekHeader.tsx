@@ -17,7 +17,7 @@ const RenderWeekHeader: React.FC<RenderWeekHeaderProps> = ({ weekStart, visibleD
         const isToday = isSameDay(date, new Date());
         return (
           <div
-            key={day + index}
+            key={index}
             className={`flex items-center justify-center gap-2 text-center py-1  ${isToday ? 'bg-[#252525]' : ''
               }`}
           >
