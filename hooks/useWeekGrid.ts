@@ -170,6 +170,20 @@ export function useWeekGrid() {
         [selectedCells, activities, addActivity, removeActivity, cellText]
     );
 
+    const handleClear = useCallback(() => {
+        if (selectedCells.length === 0) return;
+
+        selectedCells.forEach(({ day, hour, minute }) => {
+            const existing = getActivityForTimeSlot(day, hour, minute, activities);
+            if (existing) removeActivity(existing.id);
+        });
+
+        toast.success(`Cleared ${selectedCells.length} time slot${selectedCells.length > 1 ? 's' : ''}`);
+        setLogActivityPosition(null);
+        setCellText('');
+        setSelectedCells([]);
+    }, [selectedCells, activities, removeActivity]);
+
     // ─── Global event listeners ───────────────────────────────────────────────
     useEffect(() => {
         const onMouseUp = () => setIsSelecting(false);
@@ -243,6 +257,7 @@ export function useWeekGrid() {
         cellText,
         setCellText,
         handleLabelSelect,
+        handleClear,
 
         // Sleeping hours
         sleepingHoursCollapsed,

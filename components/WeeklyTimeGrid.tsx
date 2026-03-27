@@ -70,6 +70,7 @@ const WeeklyTimeGrid: React.FC = () => {
         cellText={grid.cellText}
         onTextChange={grid.setCellText}
         onLabelSelect={grid.handleLabelSelect}
+        onClear={grid.handleClear}
         onClose={() => {
           grid.setLogActivityPosition(null);
           grid.setSelectedCells([]);

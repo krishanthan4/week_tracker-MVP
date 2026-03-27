@@ -11,6 +11,7 @@ interface ActivitySelectorProps {
     cellText: string;
     onTextChange: (text: string) => void;
     onLabelSelect: (labelId: string) => void;
+    onClear: () => void;
     onClose: () => void;
 }
 
@@ -21,15 +22,26 @@ const ActivitySelector: React.FC<ActivitySelectorProps> = ({
     cellText,
     onTextChange,
     onLabelSelect,
+    onClear,
     onClose,
 }) => {
     if (!position || selectedCells.length === 0) return null;
 
+    const isNearRight = position.x > (typeof window !== 'undefined' ? window.innerWidth - 300 : 800);
+    const isNearBottom = position.y > (typeof window !== 'undefined' ? window.innerHeight - 250 : 600);
+
     return (
         <div
             id="activity-selector"
-            className="fixed bg-[#252525] p-4 rounded-lg shadow-2xl border border-[#3f3f3f] ml-10 md:w-auto w-[150px] z-50 text-[#e6e6e6]"
-            style={{ top: position.y, left: position.x }}
+            className="fixed bg-[#252525] p-4 rounded-lg shadow-2xl border border-[#3f3f3f] md:w-auto w-[150px] z-50 text-[#e6e6e6]"
+            style={{
+                top: position.y,
+                left: position.x,
+                transform: `
+                    ${isNearRight ? 'translateX(-100%) translateX(-20px)' : 'translateX(20px)'} 
+                    ${isNearBottom ? 'translateY(-100%) translateY(-20px)' : 'translateY(10px)'}
+                `
+            }}
         >
             {/* Header */}
             <div className="mb-3 flex justify-between items-center">
@@ -60,6 +72,14 @@ const ActivitySelector: React.FC<ActivitySelectorProps> = ({
                         <span className="relative z-10">{label.name}</span>
                     </button>
                 ))}
+
+                {/* Clear option */}
+                <button
+                    className="px-2.5 py-1 rounded bg-[#333] hover:bg-[#444] text-[#aaa] hover:text-white text-[10px] font-bold transition-colors border border-[#444]"
+                    onClick={onClear}
+                >
+                    Clear
+                </button>
             </div>
 
             {/* Note input */}
