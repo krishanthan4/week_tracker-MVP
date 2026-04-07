@@ -19,6 +19,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
   const [isEditingLabel, setIsEditingLabel] = useState<string | null>(null);
   const [newLabelName, setNewLabelName] = useState('');
   const [newLabelColor, setNewLabelColor] = useState('#4F46E5');
+  const [newLabelCategory, setNewLabelCategory] = useState<ActivityLabel['category']>('productive');
   const [showColorPicker, setShowColorPicker] = useState(false);
   const { user } = useAuth();
 
@@ -41,7 +42,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
       return;
     }
     try {
-      await addActivityLabel(newLabelName, newLabelColor);
+      await addActivityLabel(newLabelName, newLabelColor, newLabelCategory);
       toast.success(`Label "${newLabelName}" added`);
       resetForm();
     } catch (error) {
@@ -56,7 +57,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
       return;
     }
     try {
-      await updateActivityLabel(id, { name: newLabelName, color: newLabelColor });
+      await updateActivityLabel(id, { name: newLabelName, color: newLabelColor, category: newLabelCategory });
       toast.success('Label updated');
       resetForm();
     } catch (error) {
@@ -84,6 +85,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
     setIsEditingLabel(label.id);
     setNewLabelName(label.name);
     setNewLabelColor(label.color);
+    setNewLabelCategory(label.category || 'productive');
     setIsAddingLabel(false);
   };
 
@@ -92,6 +94,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
     setIsEditingLabel(null);
     setNewLabelName('');
     setNewLabelColor('#4F46E5');
+    setNewLabelCategory('productive');
     setShowColorPicker(false);
   };
 
@@ -105,7 +108,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
   return (
     <>
       <Transition appear show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Dialog as="div" className="relative  z-50" onClose={onClose}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -118,8 +121,8 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
             <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
           </Transition.Child>
 
-          <div className="fixed inset-0 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4 text-center">
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex min-h-full items-end md:items-center justify-center p-0 md:p-4 text-center">
               <Transition.Child
                 as={Fragment}
                 enter="ease-out duration-300"
@@ -129,7 +132,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
                 leaveFrom="opacity-100 scale-100"
                 leaveTo="opacity-0 scale-95"
               >
-                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-[#191919] border border-[#2f2f2f] p-6 text-left align-middle shadow-xl transition-all">
+                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-t-3xl md:rounded-2xl bg-[#191919] border-t md:border border-[#2f2f2f] p-6 pb-12 md:pb-6 text-left align-middle shadow-xl transition-all">
                   {/* Header */}
                   <div className="flex justify-between items-center mb-6">
                     <Dialog.Title
@@ -175,10 +178,24 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
                         </div>
 
                         <div>
+                          <label className="block text-xs text-[#999999] mb-1">Category</label>
+                          <select
+                            value={newLabelCategory || 'productive'}
+                            onChange={(e) => setNewLabelCategory(e.target.value as ActivityLabel['category'])}
+                            className="w-full px-3 py-1.5 text-sm bg-[#252525] border border-[#3f3f3f] rounded focus:outline-none focus:border-[#555] text-[#e6e6e6]"
+                          >
+                            <option value="sleep">Sleep</option>
+                            <option value="productive">Productive</option>
+                            <option value="less_productive">Less Productive</option>
+                            <option value="wasted">Wasted</option>
+                          </select>
+                        </div>
+
+                        <div>
                           <label className="block text-xs text-[#999999] mb-1">Color</label>
                           <div className="flex items-center gap-2">
                             <div
-                              className="w-7 h-7 rounded cursor-pointer border border-[#3f3f3f] flex-shrink-0"
+                              className="w-7 h-7 rounded cursor-pointer border border-[#3f3f3f] shrink-0"
                               style={{ backgroundColor: newLabelColor }}
                               onClick={() => setShowColorPicker(!showColorPicker)}
                             />
@@ -231,7 +248,7 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
                   )}
 
                   {/* Label List */}
-                  <div className="max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                  <div className="max-h-[300px] overflow-y-auto pr-2 sm:pb-0 pb-5 custom-scrollbar">
                     {activityLabels.length > 0 ? (
                       <div className="flex flex-col gap-2">
                         {activityLabels.map((label) => (
@@ -241,10 +258,17 @@ const ActivityLabelManager: React.FC<ActivityLabelManagerProps> = ({ isOpen, onC
                           >
                             <div className="flex items-center gap-3">
                               <div
-                                className="w-3.5 h-3.5 rounded-full flex-shrink-0"
+                                className="w-3.5 h-3.5 rounded-full shrink-0"
                                 style={{ backgroundColor: label.color }}
                               />
-                              <span className="text-sm text-[#e6e6e6] font-medium">{label.name}</span>
+                              <div className="flex flex-col">
+                                <span className="text-sm text-[#e6e6e6] font-medium">{label.name}</span>
+                                {label.category && (
+                                  <span className="text-[10px] text-[#999999] capitalize">
+                                    {label.category.replace('_', ' ')}
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

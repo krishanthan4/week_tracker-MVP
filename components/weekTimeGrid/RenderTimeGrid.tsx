@@ -20,6 +20,9 @@ interface RenderTimeGridProps {
     onCellMouseDown: (event: React.MouseEvent, day: string, hour: number, minute: number) => void;
     onCellMouseEnter: (day: string, hour: number, minute: number) => void;
     onCellMouseUp: () => void;
+    onCellTouchStart: (event: React.TouchEvent, day: string, hour: number, minute: number) => void;
+    onGridTouchMove: (event: React.TouchEvent) => void;
+    onGridTouchEnd: () => void;
     onExpandSleepingHours: () => void;
     visibleDayIndices: number[];
 }
@@ -37,14 +40,20 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
     onCellMouseDown,
     onCellMouseEnter,
     onCellMouseUp,
+    onCellTouchStart,
+    onGridTouchMove,
+    onGridTouchEnd,
     onExpandSleepingHours,
     visibleDayIndices,
 }) => {
     return (
         <div
-            className="grid select-none border-t border-l border-[#2f2f2f] relative"
+            className="grid select-none border-t border-l border-[#2f2f2f] relative touch-none"
             style={{ gridTemplateColumns: `auto repeat(${visibleDayIndices.length}, 1fr)` }}
             ref={gridRef}
+            onTouchMove={onGridTouchMove}
+            onTouchEnd={onGridTouchEnd}
+            onTouchCancel={onGridTouchEnd}
         >
             <CurrentTimeIndicator
                 visibleSlots={visibleSlots}
@@ -97,6 +106,7 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
                                 onMouseDown={(event) => onCellMouseDown(event, dayStr, slot.hour, slot.minute)}
                                 onMouseEnter={() => onCellMouseEnter(dayStr, slot.hour, slot.minute)}
                                 onMouseUp={onCellMouseUp}
+                                onTouchStart={(event) => onCellTouchStart(event, dayStr, slot.hour, slot.minute)}
                             />
                         ))}
 

@@ -12,25 +12,63 @@ interface TimeCellProps {
   onMouseDown: (event: React.MouseEvent) => void;
   onMouseEnter: () => void;
   onMouseUp: () => void;
+  onTouchStart: (event: React.TouchEvent) => void;
 }
 
 const TimeCell: React.FC<TimeCellProps> = ({
+  day,
+  hour,
+  minute,
   activity,
   isSelected,
   isSleepingHour,
   onMouseDown,
   onMouseEnter,
   onMouseUp,
+  onTouchStart,
 }) => {
   const activityLabels = useActivityStore((s) => s.activityLabels);
   const label = activity
     ? activityLabels.find((l) => l.id === activity.labelId)
     : null;
 
+  const truncateText = (text: string, length = 13) => {
+    if (text.length > length) return text.slice(0, length) + '...';
+    return text;
+  };
+
+  let backgroundStyle: React.CSSProperties = { borderRadius: '5px' };
+
+  if (activity?.components && activity.components.length > 1) {
+    let gradientStops: string[] = [];
+    let currentPercent = 0;
+    for (const comp of activity.components) {
+      const color = activityLabels.find(l => l.id === comp.labelId)?.color || '#333';
+      gradientStops.push(`${color} ${currentPercent}%`);
+      currentPercent += comp.percentage;
+      gradientStops.push(`${color} ${currentPercent}%`);
+    }
+    backgroundStyle = {
+      ...backgroundStyle,
+      background: `linear-gradient(45deg, ${gradientStops.join(', ')})`
+    };
+  } else if (label) {
+    backgroundStyle = {
+      ...backgroundStyle,
+      backgroundColor: label.color
+    };
+  }
+
+  const titleText = activity?.note ? `${activity.note} 📝` : (label?.name || '');
+  const displayText = titleText ? truncateText(titleText, 13) : '';
+
   return (
     <div
+      data-day={day}
+      data-hour={hour}
+      data-minute={minute}
       className={[
-        'group relative border-t border-[#2f2f2f] sm:w-[9em] w-[7rem] h-8 cursor-pointer transition-colors',
+        'group relative border-t border-[#2f2f2f] sm:w-[9em] w-28 h-8 cursor-pointer transition-colors',
         !label ? 'hover:bg-[#2c2c2c]' : '',
         isSelected ? 'ring-1 ring-[#e6e6e6]' : '',
         isSleepingHour ? 'bg-[#1e1e1e]' : '',
@@ -41,19 +79,16 @@ const TimeCell: React.FC<TimeCellProps> = ({
       onMouseDown={onMouseDown}
       onMouseEnter={onMouseEnter}
       onMouseUp={onMouseUp}
-      onContextMenu={(e) => e.preventDefault()}
+      onTouchStart={onTouchStart}
     >
       {label && (
         <div className='m-1 h-[75%]'>
-          <div className="h-full sm:w-[9em] w-[6rem] mx-auto flex items-center justify-center text-white text-xs font-bold overflow-hidden relative">
+          <div className="h-full sm:w-[9em] w-24 mx-auto flex items-center justify-center text-white text-xs font-bold overflow-hidden relative">
             <div
               className="absolute inset-0 opacity-60 group-hover:opacity-40 transition-opacity"
-              style={{
-                backgroundColor: label.color,
-                borderRadius: '5px'
-              }}
+              style={backgroundStyle}
             />
-            <span className='relative z-10'>{activity?.note ? `${activity?.note} 📝` : label.name}</span>
+            <span className='relative z-10'>{displayText}</span>
           </div>
 
         </div>

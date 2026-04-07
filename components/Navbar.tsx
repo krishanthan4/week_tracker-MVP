@@ -67,10 +67,10 @@ const Navbar: React.FC = () => {
         <div className="flex justify-between items-center h-12">
 
           {/* ── Left: page title + week controls ── */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center  sm:w-auto w-full gap-4">
             {/* Page title */}
-            <div className="flex flex-col justify-center">
-              <span className="sm:text-sm text-[11px] font-semibold text-[#e6e6e6] leading-tight">
+            <div className="flex flex-col sm:w-auto w-full justify-center">
+              <span className="sm:text-sm font-semibold text-[#e6e6e6] leading-tight">
                 {meta.title}
               </span>
               {meta.subtitle && (
@@ -81,12 +81,12 @@ const Navbar: React.FC = () => {
             </div>
 
             {/* Divider */}
-            <div className="h-4 w-px bg-[#2f2f2f] hidden sm:block" />
+            <div className="h-4 w-px bg-[#2f2f2f] sm:block hidden" />
 
             {/* Nav links */}
-            <nav className="flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-1">
               {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-                if ((href === '/analytics' || href === '/settings') && !user) return null;
+                if (href === '/analytics' && !user) return null;
                 return (
                   <Link
                     key={href}
@@ -108,7 +108,7 @@ const Navbar: React.FC = () => {
             {isHomePage && (
               <>
                 <div className="h-4 w-px bg-[#2f2f2f] hidden sm:block" />
-                <div className="flex items-center gap-1 sm:gap-2">
+                <div className="flex items-center justify-end sm:w-fit w-full gap-1 sm:gap-2">
                   {!grid.sleepingHoursCollapsed && (
                     <button
                       className="flex items-center gap-1 px-2 py-1 hover:bg-[#252525] rounded transition-colors text-[10px] text-[#999999] hover:text-[#e6e6e6]"
@@ -155,7 +155,7 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* ── Right: auth ── */}
-          <div className="flex items-center">
+          <div className="hidden md:flex items-center">
             {!user ? (
               <button
                 onClick={handleGoogleSignIn}

@@ -17,6 +17,12 @@ export interface ActivityLabel {
   id: string;
   name: string;
   color: string;
+  category?: 'sleep' | 'productive' | 'less_productive' | 'wasted';
+}
+
+export interface ActivityComponent {
+  labelId: string;
+  percentage: number;
 }
 
 export interface Activity {
@@ -24,6 +30,7 @@ export interface Activity {
   date: string; // ISO string
   labelId: string;
   note?: string;
+  components?: ActivityComponent[];
 }
 
 interface ActivityState {
@@ -34,10 +41,10 @@ interface ActivityState {
 
   // Actions
   fetchActivities: () => Promise<void>;
-  addActivity: (date: Date, hour: number, minute: number, labelId: string, note?: string) => Promise<void>;
+  addActivity: (date: Date, hour: number, minute: number, labelId: string, note?: string, components?: ActivityComponent[]) => Promise<void>;
   removeActivity: (id: string) => Promise<void>;
   updateActivity: (id: string, data: Partial<Omit<Activity, 'id'>>) => Promise<void>;
-  addActivityLabel: (name: string, color: string) => Promise<void>;
+  addActivityLabel: (name: string, color: string, category?: ActivityLabel['category']) => Promise<void>;
   updateActivityLabel: (id: string, data: Partial<Omit<ActivityLabel, 'id'>>) => Promise<void>;
   removeActivityLabel: (id: string) => Promise<void>;
 }
@@ -53,11 +60,11 @@ const useActivityStore = create<ActivityState>()(
     (set, get) => ({
       activities: [],
       activityLabels: [
-        { id: 'work', name: 'Work', color: '#4F46E5' },
-        { id: 'study', name: 'Study', color: '#0EA5E9' },
-        { id: 'exercise', name: 'Exercise', color: '#10B981' },
-        { id: 'leisure', name: 'Leisure', color: '#F59E0B' },
-        { id: 'sleep', name: 'Sleep', color: '#6366F1' }
+        { id: 'work', name: 'Work', color: '#4F46E5', category: 'productive' },
+        { id: 'study', name: 'Study', color: '#0EA5E9', category: 'productive' },
+        { id: 'exercise', name: 'Exercise', color: '#10B981', category: 'productive' },
+        { id: 'leisure', name: 'Leisure', color: '#F59E0B', category: 'less_productive' },
+        { id: 'sleep', name: 'Sleep', color: '#6366F1', category: 'sleep' }
       ],
       isLoading: false,
       error: null,
@@ -84,7 +91,8 @@ const useActivityStore = create<ActivityState>()(
             for (const label of defaultLabels) {
               await setDoc(doc(db, 'users', userId, 'activityLabels', label.id), {
                 name: label.name,
-                color: label.color
+                color: label.color,
+                category: label.category || 'productive'
               });
             }
           } else {
@@ -106,7 +114,7 @@ const useActivityStore = create<ActivityState>()(
         }
       },
 
-      addActivity: async (date, hour, minute, labelId, note) => {
+      addActivity: async (date, hour, minute, labelId, note, components) => {
         const userId = getCurrentUserId();
 
         // Create a new date object with the hour and minute set
@@ -120,7 +128,8 @@ const useActivityStore = create<ActivityState>()(
             const newActivity = {
               date: activityDate.toISOString(),
               labelId,
-              note: note || ''
+              note: note || '',
+              ...(components && components.length > 1 ? { components } : {})
             };
 
             const docRef = await addDoc(activitiesRef, newActivity);
@@ -139,7 +148,8 @@ const useActivityStore = create<ActivityState>()(
             id: Date.now().toString(),
             date: activityDate.toISOString(),
             labelId,
-            note: note || ''
+            note: note || '',
+            ...(components && components.length > 1 ? { components } : {})
           };
           set(state => ({
             activities: [...state.activities, newActivity]
@@ -199,14 +209,14 @@ const useActivityStore = create<ActivityState>()(
         }
       },
 
-      addActivityLabel: async (name, color) => {
+      addActivityLabel: async (name, color, category) => {
         const userId = getCurrentUserId();
 
         if (userId) {
           try {
             // Create the label in Firestore
             const labelsRef = collection(db, 'users', userId, 'activityLabels');
-            const newLabel = { name, color };
+            const newLabel = { name, color, category };
             const docRef = await addDoc(labelsRef, newLabel);
 
             // Update the local state
@@ -220,7 +230,7 @@ const useActivityStore = create<ActivityState>()(
         } else {
           // Unauthenticated: add temporarily in zustand
           set(state => ({
-            activityLabels: [...state.activityLabels, { id: Date.now().toString(), name, color }]
+            activityLabels: [...state.activityLabels, { id: Date.now().toString(), name, color, category }]
           }));
         }
       },

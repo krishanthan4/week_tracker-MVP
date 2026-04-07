@@ -5,6 +5,7 @@ import { useWeekGrid } from '@/hooks/useWeekGrid';
 import RenderWeekHeader from './weekTimeGrid/RenderWeekHeader';
 import RenderTimeGrid from './weekTimeGrid/RenderTimeGrid';
 import ActivitySelector from '@/components/weekTimeGrid/ActivitySelector';
+import MoreEditsModal from '@/components/weekTimeGrid/MoreEditsModal';
 import { format, addDays } from 'date-fns';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
@@ -12,7 +13,7 @@ const WeeklyTimeGrid: React.FC = () => {
   const grid = useWeekGrid();
 
   return (
-    <div className="relative overflow-hidden sm:px-2 pb-2 px-0">
+    <div className="relative pb-14 md:pb-2 overflow-hidden sm:px-2 px-0">
       {/* ── Mobile Day Navigation ── */}
       {grid.isMobile && (
         <div className="flex items-center justify-between px-4 py-2 border-b border-[#2f2f2f] sticky z-10">
@@ -57,6 +58,9 @@ const WeeklyTimeGrid: React.FC = () => {
           onCellMouseDown={grid.handleCellMouseDown}
           onCellMouseEnter={grid.handleCellMouseEnter}
           onCellMouseUp={grid.handleCellMouseUp}
+          onGridTouchMove={grid.handleGridTouchMove}
+          onGridTouchEnd={grid.handleGridTouchEnd}
+          onCellTouchStart={grid.handleCellTouchStart}
           onExpandSleepingHours={() => grid.setSleepingHoursCollapsed(false)}
           visibleDayIndices={grid.visibleDayIndices}
         />
@@ -71,10 +75,28 @@ const WeeklyTimeGrid: React.FC = () => {
         onTextChange={grid.setCellText}
         onLabelSelect={grid.handleLabelSelect}
         onClear={grid.handleClear}
+        onEdit={() => {
+          if (grid.selectedCells.length > 0) {
+            const cell = grid.selectedCells[0];
+            grid.setMoreEditsModal({ day: cell.day, hour: cell.hour, minute: cell.minute });
+            grid.setLogActivityPosition(null);
+          }
+        }}
         onClose={() => {
           grid.setLogActivityPosition(null);
           grid.setSelectedCells([]);
         }}
+        isMobile={grid.isMobile}
+      />
+
+      {/* ── More Edits Context Modal ── */}
+      <MoreEditsModal
+        isOpen={!!grid.moreEditsModal}
+        onClose={() => grid.setMoreEditsModal(null)}
+        day={grid.moreEditsModal?.day || ''}
+        hour={grid.moreEditsModal?.hour || 0}
+        minute={grid.moreEditsModal?.minute || 0}
+        activity={grid.moreEditsModal ? grid.getActivityForTimeSlot(grid.moreEditsModal.day, grid.moreEditsModal.hour, grid.moreEditsModal.minute) : undefined}
       />
     </div>
   );

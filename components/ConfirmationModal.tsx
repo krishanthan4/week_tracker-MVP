@@ -80,8 +80,8 @@ export function ConfirmationModal({
                                             onClose();
                                         }}
                                         className={`px-3 py-1.5 text-[13px] font-medium rounded transition-colors ${isDestructive
-                                                ? 'bg-[#ff5656] hover:bg-[#ff3333] text-white'
-                                                : 'bg-[#2f2f2f] hover:bg-[#3f3f3f] text-[#e6e6e6] border border-[#3f3f3f]'
+                                            ? 'bg-[#ff5656] hover:bg-[#ff3333] text-white'
+                                            : 'bg-[#2f2f2f] hover:bg-[#3f3f3f] text-[#e6e6e6] border border-[#3f3f3f]'
                                             }`}
                                     >
                                         {confirmText}

@@ -42,8 +42,17 @@ export function useWeekGrid() {
     // ─── Cell selection ───────────────────────────────────────────────────────
     const [selectedCells, setSelectedCells] = useState<CellSelection[]>([]);
     const [isSelecting, setIsSelecting] = useState(false);
+    const [justFinishedTouch, setJustFinishedTouch] = useState(false);
     const [selectionStart, setSelectionStart] = useState<CellSelection | null>(null);
     const gridRef = useRef<HTMLDivElement>(null);
+    const [lastTouchCoords, setLastTouchCoords] = useState<{ x: number; y: number } | null>(null);
+    const lastTapInfo = useRef<{ time: number } | null>(null);
+    const mobileTapTimer = useRef<NodeJS.Timeout | null>(null);
+    const isSelectingRef = useRef(false);
+
+    useEffect(() => {
+        isSelectingRef.current = isSelecting;
+    }, [isSelecting]);
 
     // ─── Mobile Day Window ──────────────────────────────────────────────────
     const [dayOffset, setDayOffset] = useState(0);
@@ -131,8 +140,6 @@ export function useWeekGrid() {
                 setSelectedCells([{ day, hour, minute }]);
                 setSelectionStart({ day, hour, minute });
             }
-
-            setLogActivityPosition({ x: event.clientX, y: event.clientY });
         },
         [selectedCells, weekStart]
     );
@@ -147,8 +154,85 @@ export function useWeekGrid() {
     );
 
     const handleCellMouseUp = useCallback(() => {
-        setIsSelecting(false);
+        // Selection end is handled by the global onMouseUp listener
     }, []);
+
+    // ─── Touch handlers for mobile dragging ───────────────────────────────────
+    const handleCellTouchStart = useCallback(
+        (event: React.TouchEvent, day: string, hour: number, minute: number) => {
+            const now = Date.now();
+            const delta = lastTapInfo.current ? now - lastTapInfo.current.time : 999;
+
+            if (delta < 300) {
+                // Double tap - start selecting for drag
+                if (mobileTapTimer.current) {
+                    clearTimeout(mobileTapTimer.current);
+                    mobileTapTimer.current = null;
+                }
+                setIsSelecting(true);
+            } else {
+                // Single tap - just select the cell for now
+                setIsSelecting(false);
+                setSelectedCells([{ day, hour, minute }]);
+            }
+
+            setSelectionStart({ day, hour, minute });
+            const touch = event.touches[0];
+            setLastTouchCoords({ x: touch.clientX, y: touch.clientY });
+            lastTapInfo.current = { time: now };
+        },
+        []
+    );
+
+    const handleGridTouchMove = useCallback(
+        (event: React.TouchEvent) => {
+            if (!isSelecting || !selectionStart) return;
+            // Prevent default scrolling when selecting on mobile
+            if (event.cancelable) {
+                event.preventDefault();
+            }
+            const touch = event.touches[0];
+            setLastTouchCoords({ x: touch.clientX, y: touch.clientY });
+
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (element) {
+                const timeCell = element.closest('[data-day][data-hour][data-minute]');
+                if (timeCell) {
+                    const day = timeCell.getAttribute('data-day');
+                    const hour = parseInt(timeCell.getAttribute('data-hour') || '0', 10);
+                    const minute = parseInt(timeCell.getAttribute('data-minute') || '0', 10);
+                    if (day !== null) {
+                        setSelectedCells(createRangeSelection(selectionStart, { day, hour, minute }, weekStart));
+                    }
+                }
+            }
+        },
+        [isSelecting, selectionStart, weekStart]
+    );
+
+    const handleGridTouchEnd = useCallback(() => {
+        if (isSelecting) {
+            // End of a double-tap drag
+            if (lastTouchCoords) {
+                setLogActivityPosition(lastTouchCoords);
+            }
+            setIsSelecting(false);
+        } else {
+            // Potential single tap
+            const coords = lastTouchCoords;
+            if (coords) {
+                mobileTapTimer.current = setTimeout(() => {
+                    setLogActivityPosition(coords);
+                    mobileTapTimer.current = null;
+                }, 300);
+            }
+        }
+
+        setJustFinishedTouch(true);
+        setTimeout(() => setJustFinishedTouch(false), 100);
+    }, [isSelecting, lastTouchCoords]);
+
+    const [moreEditsModal, setMoreEditsModal] = useState<{ day: string; hour: number; minute: number } | null>(null);
 
     // ─── Activity label selection ─────────────────────────────────────────────
     const handleLabelSelect = useCallback(
@@ -186,7 +270,12 @@ export function useWeekGrid() {
 
     // ─── Global event listeners ───────────────────────────────────────────────
     useEffect(() => {
-        const onMouseUp = () => setIsSelecting(false);
+        const onMouseUp = (e: MouseEvent) => {
+            if (isSelectingRef.current && !isMobile) {
+                setLogActivityPosition({ x: e.clientX, y: e.clientY });
+                setIsSelecting(false);
+            }
+        };
 
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -196,9 +285,13 @@ export function useWeekGrid() {
         };
 
         const onClick = (e: MouseEvent) => {
-            const selector = document.getElementById('activity-selector');
-            if (selector?.contains(e.target as Node)) return;
-            if (gridRef.current && !gridRef.current.contains(e.target as Node)) {
+            if (justFinishedTouch) return;
+            const selectorDesk = document.getElementById('activity-selector-desktop');
+            const selectorMob = document.getElementById('activity-selector-mobile');
+            if (selectorDesk?.contains(e.target as Node) || selectorMob?.contains(e.target as Node)) return;
+
+            // Only close if we are on desktop and click outside
+            if (!isMobile && gridRef.current && !gridRef.current.contains(e.target as Node)) {
                 setLogActivityPosition(null);
                 setSelectedCells([]);
             }
@@ -212,7 +305,7 @@ export function useWeekGrid() {
             document.removeEventListener('keydown', onKeyDown);
             document.removeEventListener('click', onClick);
         };
-    }, []);
+    }, [justFinishedTouch, isMobile]);
 
     // ─── Data synchronization ────────────────────────────────────────────────
     useEffect(() => {
@@ -250,6 +343,13 @@ export function useWeekGrid() {
         handleCellMouseDown,
         handleCellMouseEnter,
         handleCellMouseUp,
+        handleCellTouchStart,
+        handleGridTouchMove,
+        handleGridTouchEnd,
+
+        // Modals
+        moreEditsModal,
+        setMoreEditsModal,
 
         // Activity popup
         logActivityPosition,
