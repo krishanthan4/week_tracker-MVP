@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { ActivityLabel } from '@/store/useActivityStore';
 import { CellSelection } from '@/types/weekGrid';
 import { Button } from '@headlessui/react';
@@ -108,12 +108,10 @@ const ActivitySelector: React.FC<ActivitySelectorProps> = ({
                 <div
                     className="absolute inset-0 bg-black/60"
                     onClick={onClose}
-                    onTouchEnd={onClose}
                 />
                 <div
-                    className="relative bg-[#191919] w-full rounded-t-3xl border-t border-[#3f3f3f] p-5 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
+                    className="relative bg-[#191919] w-full rounded-t-3xl border-t border-[#3f3f3f] p-5 pb-20 pb-safe shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
                     onClick={(e) => e.stopPropagation()}
-                    onTouchEnd={(e) => e.stopPropagation()}
                 >
                     {content}
                 </div>

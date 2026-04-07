@@ -16,7 +16,7 @@ const Analytics: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 pb-14 md:pb-2 pt-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div className="space-y-6 pb-24 md:pb-8 pt-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <ActivityStats />
     </div>
   );

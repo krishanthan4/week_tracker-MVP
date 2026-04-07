@@ -16,7 +16,7 @@ export default function BottomNav() {
     const { user } = useAuth();
 
     return (
-        <div className="md:hidden fixed bottom-0 left-0 w-full bg-[#1c1c1c] border-t border-[#2f2f2f] z-[60] flex justify-around items-center h-14 pb-safe px-2">
+        <div className="md:hidden fixed bottom-0 left-0 w-full bg-[#1c1c1c]/80 backdrop-blur-md border-t border-[#2f2f2f] z-[60] flex justify-around items-center h-16 pb-safe px-4">
             {NAV_LINKS.map(({ href, label, icon: Icon, authRequired }) => {
                 if (authRequired && !user) return null;
                 const isActive = pathname === href;
@@ -24,11 +24,15 @@ export default function BottomNav() {
                     <Link
                         key={href}
                         href={href}
-                        className={`flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors ${isActive ? 'text-[#e6e6e6]' : 'text-[#888] hover:text-[#bbb]'
+                        className={`flex flex-col items-center justify-center w-full h-full transition-all duration-200 ${isActive ? 'text-[#e6e6e6] scale-110' : 'text-[#888] hover:text-[#bbb]'
                             }`}
                     >
-                        <Icon size={18} />
-                        <span className="text-[10px] font-medium">{label}</span>
+                        <div className={`p-1 rounded-lg ${isActive ? 'bg-[#2f2f2f]' : ''}`}>
+                            <Icon size={20} />
+                        </div>
+                        <span className={`text-[9px] font-semibold mt-1 ${isActive ? 'opacity-100' : 'opacity-70'}`}>
+                            {label}
+                        </span>
                     </Link>
                 );
             })}

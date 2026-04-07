@@ -13,7 +13,7 @@ const WeeklyTimeGrid: React.FC = () => {
   const grid = useWeekGrid();
 
   return (
-    <div className="relative pb-14 md:pb-2 overflow-hidden sm:px-2 px-0">
+    <div className="relative pb-16 md:pb-2 overflow-y-auto sm:px-2 px-0">
       {/* ── Mobile Day Navigation ── */}
       {grid.isMobile && (
         <div className="flex items-center justify-between px-4 py-2 border-b border-[#2f2f2f] sticky z-10">

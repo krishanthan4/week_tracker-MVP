@@ -33,9 +33,13 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#191919] text-[#e6e6e6]">
         <AuthProvider>
-          <Sidebar />
-          {children}
-          <BottomNav />
+          <div className="flex flex-col h-screen overflow-hidden">
+            <Sidebar />
+            <main className="overflow-y-auto ">
+              {children}
+            </main>
+            <BottomNav />
+          </div>
         </AuthProvider>
         <Toaster theme="dark" richColors={true}
           duration={500}
