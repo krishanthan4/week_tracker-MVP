@@ -1,6 +1,6 @@
 import React from 'react';
 import { format, addDays } from 'date-fns';
-import { Activity } from '@/store/useActivityStore';
+import { Activity, ActivityLabel } from '@/store/useActivityStore';
 import CollapsedSleepingHoursBlock from './CollapsedSleepingHoursBlock';
 import TimeCell from './TimeCell';
 import CurrentTimeIndicator from './CurrentTimeIndicator';
@@ -11,6 +11,7 @@ interface RenderTimeGridProps {
     weekStart: Date;
     visibleSlots: { hour: number; minute: number }[];
     activities: Activity[];
+    activityLabels: ActivityLabel[];
     sleepingHoursCollapsed: boolean;
     sleepingHoursStart: number;
     sleepingHoursEnd: number;
@@ -31,6 +32,8 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
     gridRef,
     weekStart,
     visibleSlots,
+    activities,
+    activityLabels,
     sleepingHoursCollapsed,
     sleepingHoursStart,
     sleepingHoursEnd,
@@ -101,12 +104,13 @@ const RenderTimeGrid: React.FC<RenderTimeGridProps> = ({
                                 hour={slot.hour}
                                 minute={slot.minute}
                                 activity={getActivityForTimeSlot(dayStr, slot.hour, slot.minute)}
+                                activityLabels={activityLabels}
                                 isSelected={isCellSelected(dayStr, slot.hour, slot.minute)}
                                 isSleepingHour={isHourInSleepingHours(slot.hour)}
-                                onMouseDown={(event) => onCellMouseDown(event, dayStr, slot.hour, slot.minute)}
-                                onMouseEnter={() => onCellMouseEnter(dayStr, slot.hour, slot.minute)}
+                                onMouseDown={onCellMouseDown}
+                                onMouseEnter={onCellMouseEnter}
                                 onMouseUp={onCellMouseUp}
-                                onTouchStart={(event) => onCellTouchStart(event, dayStr, slot.hour, slot.minute)}
+                                onTouchStart={onCellTouchStart}
                             />
                         ))}
 

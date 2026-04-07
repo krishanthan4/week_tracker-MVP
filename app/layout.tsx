@@ -35,7 +35,7 @@ export default function RootLayout({
         <AuthProvider>
           <div className="flex flex-col h-screen overflow-hidden">
             <Sidebar />
-            <main className="overflow-y-auto ">
+            <main className="flex-1 overflow-y-auto relative w-full">
               {children}
             </main>
             <BottomNav />

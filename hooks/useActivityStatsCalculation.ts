@@ -20,7 +20,7 @@ export function useActivityStatsCalculation(
 ) {
     return useMemo(() => {
         const now = new Date();
-        let rangeStartDate, rangeEndDate;
+        let rangeStartDate: Date, rangeEndDate: Date;
 
         if (selectedTimeRange.isYesterday) {
             rangeStartDate = startOfDay(subDays(now, 1));
@@ -51,8 +51,8 @@ export function useActivityStatsCalculation(
 
         // Calculate default sleep gaps
         let defaultSleepGapHours = 0;
-        let intervalTime = new Date(rangeStartDate);
         const limit = rangeEndDate < now ? rangeEndDate : now;
+        const intervalTime = new Date(rangeStartDate);
 
         while (intervalTime <= limit) {
             const hour = intervalTime.getHours();

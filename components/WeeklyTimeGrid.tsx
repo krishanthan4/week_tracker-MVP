@@ -49,6 +49,7 @@ const WeeklyTimeGrid: React.FC = () => {
           weekStart={grid.weekStart}
           visibleSlots={grid.visibleSlots}
           activities={grid.activities}
+          activityLabels={grid.activityLabels}
           sleepingHoursCollapsed={grid.sleepingHoursCollapsed}
           sleepingHoursStart={grid.sleepingHoursStart}
           sleepingHoursEnd={grid.sleepingHoursEnd}

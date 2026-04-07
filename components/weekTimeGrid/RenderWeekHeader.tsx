@@ -7,14 +7,14 @@ interface RenderWeekHeaderProps {
   visibleDayIndices: number[];
 }
 
-const RenderWeekHeader: React.FC<RenderWeekHeaderProps> = ({ weekStart, visibleDayIndices }) => {
+const RenderWeekHeader: React.FC<RenderWeekHeaderProps> = React.memo(({ weekStart, visibleDayIndices }) => {
+  const today = new Date();
   return (
     <div className="grid gap-0" style={{ gridTemplateColumns: `auto repeat(${visibleDayIndices.length}, 1fr)` }}>
       <div className="w-[75px]" />
       {visibleDayIndices.map((index) => {
-        const day = DAYS[index];
         const date = addDays(weekStart, index);
-        const isToday = isSameDay(date, new Date());
+        const isToday = isSameDay(date, today);
         return (
           <div
             key={index}
@@ -40,6 +40,8 @@ const RenderWeekHeader: React.FC<RenderWeekHeaderProps> = ({ weekStart, visibleD
       })}
     </div>
   );
-};
+});
+
+RenderWeekHeader.displayName = 'RenderWeekHeader';
 
 export default RenderWeekHeader;

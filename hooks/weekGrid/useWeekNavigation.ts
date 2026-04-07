@@ -39,11 +39,8 @@ export function useWeekNavigation() {
 
     const daysToShow = isMobile ? 3 : 7;
 
-    useEffect(() => {
-        if (dayOffset + daysToShow > 7) {
-            setDayOffset(Math.max(0, 7 - daysToShow));
-        }
-    }, [daysToShow, dayOffset]);
+    // Clamped day offset to ensure we don't go out of bounds (e.g. if switching between mobile/desktop)
+    const clampedDayOffset = Math.min(dayOffset, Math.max(0, 7 - daysToShow));
 
     const goToPrevDay = useCallback(() => {
         setDayOffset(prev => Math.max(0, prev - 1));
@@ -53,7 +50,7 @@ export function useWeekNavigation() {
         setDayOffset(prev => Math.min(7 - daysToShow, prev + 1));
     }, [daysToShow]);
 
-    const visibleDayIndices = Array.from({ length: daysToShow }, (_, i) => i + dayOffset);
+    const visibleDayIndices = Array.from({ length: daysToShow }, (_, i) => i + clampedDayOffset);
 
     return {
         selectedWeek,

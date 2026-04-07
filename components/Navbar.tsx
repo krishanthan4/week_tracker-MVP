@@ -5,18 +5,22 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { GoogleAuthProvider } from "firebase/auth";
 import { toast } from 'sonner';
-import { useWeekGrid } from '@/hooks/useWeekGrid';
+import { useWeekNavigation } from '@/hooks/weekGrid/useWeekNavigation';
 import ActivityLabelManager from '@/components/ActivityLabelManager';
 import { PAGE_META, NAV_LINKS } from '@/lib/constants/navigation';
 import { WeekControls } from './Navbar/WeekControls';
 import { UserMenu } from './Navbar/UserMenu';
+import useGridStore from '@/store/useGridStore';
 
 const Navbar: React.FC = () => {
   const { user, logout, signInWithProvider } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
   const pathname = usePathname();
-  const grid = useWeekGrid();
+  const nav = useWeekNavigation();
+
+  // We still need sleeping hours state for the toggle
+  const { sleepingHoursCollapsed, setSleepingHoursCollapsed } = useGridStore();
 
   const meta = PAGE_META[pathname] ?? { title: 'Week Tracker', subtitle: '' };
   const isHomePage = pathname === '/';
@@ -75,12 +79,12 @@ const Navbar: React.FC = () => {
               <>
                 <div className="h-4 w-px bg-[#2f2f2f] hidden sm:block shrink-0" />
                 <WeekControls
-                  sleepingHoursCollapsed={grid.sleepingHoursCollapsed}
-                  setSleepingHoursCollapsed={grid.setSleepingHoursCollapsed}
+                  sleepingHoursCollapsed={sleepingHoursCollapsed}
+                  setSleepingHoursCollapsed={setSleepingHoursCollapsed}
                   onLabelsOpen={() => setIsLabelModalOpen(true)}
-                  onPrevWeek={grid.goToPrevWeek}
-                  onToday={grid.goToToday}
-                  onNextWeek={grid.goToNextWeek}
+                  onPrevWeek={nav.goToPrevWeek}
+                  onToday={nav.goToToday}
+                  onNextWeek={nav.goToNextWeek}
                 />
               </>
             )}
